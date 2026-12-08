@@ -4,7 +4,11 @@ import StatusText from '../components/StatusText.astro';
 import { INITIAL_DELIVERIES } from '../data/karsaData';
 ---
 
-<AppLayout title="Deliveries · Karsa" page="deliveries">
+<AppLayout
+  title="Deliveries · Karsa"
+  page="deliveries"
+  description="Inspect recent webhook delivery attempts, HTTP response timings, signed JSON payloads, and test triggers."
+>
   <header class="page-header">
     <h1 class="page-title" tabindex="-1">Deliveries</h1>
     <div class="header-actions">

@@ -1,0 +1,211 @@
+---
+import '@fontsource-variable/onest';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+import BaseHead from '../components/BaseHead.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title="Sign in · Karsa"
+      description="Authenticate to the Karsa webhook routing console using email credentials or a registered passkey."
+      path="/login"
+    />
+  </head>
+  <body>
+    <a href="#login-email" class="skip-link visually-hidden">Skip to sign-in form</a>
+
+    <div class="login-shell">
+      <header class="login-topbar">
+        <a href="/" class="brand-link" aria-label="Return to Karsa Console Overview">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="22" height="22" rx="6" fill="var(--ink-primary)" />
+            <path d="M7.5 6.5V17.5M15.5 6.5L10 12L16 17.5" stroke="var(--surface-canvas)" stroke-width="2" stroke-linecap="square" />
+            <rect x="15.5" y="5.5" width="3" height="3" rx="0.8" fill="#C93E17" />
+          </svg>
+          <span class="brand-name" data-workspace-name>Karsa</span>
+        </a>
+
+        <div style="display:flex; align-items:center; gap:12px;">
+          <a href="/" class="login-back-link">Console Overview</a>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main class="login-stage" tabindex="-1">
+        <section class="login-card" aria-labelledby="login-heading">
+          <div class="login-head">
+            <h1 id="login-heading" class="login-title">Sign in</h1>
+            <span class="endpoint-path" style="font-size:11.5px;">api.karsa.dev</span>
+          </div>
+
+          <div id="login-status-banner" class="login-status-banner" role="status" aria-live="polite" hidden></div>
+
+          <form id="login-form" class="login-form" novalidate>
+            <div class="field">
+              <label for="login-email" class="field-label">Work email</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                class="input-control"
+                placeholder="ryanda@karsa.dev"
+                autocomplete="username webauthn"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="next"
+                autofocus
+                aria-describedby="login-email-hint login-email-error"
+                required
+              />
+              <span id="login-email-hint" class="visually-hidden">
+                Enter your workspace email address or select a saved passkey.
+              </span>
+              <div id="login-email-error" class="field-error" hidden></div>
+            </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="login-password" class="field-label">Password</label>
+                <button type="button" id="login-forgot-btn" class="row-text-link">Reset password</button>
+              </div>
+              <div id="login-pw-group" class="input-group">
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  class="login-pw-input"
+                  placeholder="Enter password"
+                  autocomplete="current-password"
+                  enterkeyhint="done"
+                  aria-describedby="login-password-error"
+                  required
+                />
+                <button
+                  type="button"
+                  id="login-toggle-pw"
+                  class="row-icon-btn login-pw-toggle"
+                  aria-pressed="false"
+                  aria-label="Show password"
+                  title="Show password"
+                >
+                  <svg id="login-pw-eye-open" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M1.75 8s2.25-4.25 6.25-4.25S14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                    <circle cx="8" cy="8" r="1.85" stroke="currentColor" stroke-width="1.5" />
+                  </svg>
+                  <svg id="login-pw-eye-closed" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" hidden>
+                    <path d="M2.25 2.25 13.75 13.75M6.6 6.7A1.85 1.85 0 0 0 9.3 9.4M4.2 4.35C2.55 5.45 1.75 8 1.75 8s2.25 4.25 6.25 4.25c1.3 0 2.4-.35 3.35-.85M7.2 3.8c.26-.03.53-.05.8-.05 4 0 6.25 4.25 6.25 4.25a10.4 10.4 0 0 1-1.35 1.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+              <div id="login-password-error" class="field-error" hidden></div>
+            </div>
+
+            <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width:100%;">
+              Sign in
+            </button>
+          </form>
+
+          <div class="login-divider"><span>or</span></div>
+
+          <button type="button" id="login-passkey-btn" class="btn btn-secondary" style="width:100%;">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="6" cy="5.5" r="2.75" stroke="currentColor" stroke-width="1.45" />
+              <path d="M1.75 13.5c0-2.1 1.9-3.6 4.25-3.6 1 0 1.9.25 2.65.7M11 8.5v5M11 10.5h2M11 12.25h1.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Sign in with passkey</span>
+          </button>
+        </section>
+
+        <aside class="login-handshake-card" aria-label="Workspace session details">
+          <div class="panel-head">
+            <h2 class="panel-title">Workspace handshake</h2>
+            <span class="endpoint-path" style="font-size:11px;">TLS 1.3</span>
+          </div>
+
+          <div class="login-identity-row">
+            <img
+              src="/avatar-ryanda.jpg"
+              alt="Ryanda"
+              class="user-avatar"
+              width="36"
+              height="36"
+              style="width:36px; height:36px;"
+              loading="eager"
+              decoding="async"
+            />
+            <div class="user-meta">
+              <span class="user-name" data-account-name>Ryanda</span>
+              <span class="user-role" id="login-active-email">Design System · ryanda@karsa.dev</span>
+            </div>
+          </div>
+
+          <div class="probe-console" aria-label="Sample workspace authentication handshake">
+            <div class="probe-line"><span class="probe-method">POST</span> https://api.karsa.dev/v1/session</div>
+            <div class="probe-line"><span class="probe-key">Workspace:</span> Design System (eu-west-1)</div>
+            <div class="probe-line"><span class="probe-key">Methods:</span> password, webauthn</div>
+            <div class="probe-line"><span class="probe-key">Origin:</span> karsa.ryanda.my.id</div>
+          </div>
+
+          <div class="login-actions-row">
+            <a href="/" class="btn btn-ghost btn-compact" style="padding-left:0;">Back to overview</a>
+            <button type="button" id="login-fill-demo-btn" class="btn btn-ink login-demo-btn">
+              Fill demo credentials
+            </button>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="login-spacer">
+        <span>Karsa Webhook Console</span>
+        <span class="endpoint-path" style="font-size:11px;">Local interactive session</span>
+      </footer>
+    </div>
+
+    <dialog id="login-reset-dialog" class="k-modal" closedby="any" aria-labelledby="login-reset-title">
+      <div class="drawer-head">
+        <h2 id="login-reset-title" class="drawer-title">Reset password</h2>
+        <button type="button" class="icon-btn" aria-label="Close reset password dialog" command="close" commandfor="login-reset-dialog">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <form id="login-reset-form" style="padding:18px 24px;" novalidate>
+        <div class="field">
+          <label for="login-reset-email" class="field-label">Account email</label>
+          <input
+            id="login-reset-email"
+            name="resetEmail"
+            type="email"
+            class="input-control"
+            placeholder="ryanda@karsa.dev"
+            autocomplete="username"
+            spellcheck="false"
+            aria-describedby="login-reset-error"
+            required
+          />
+          <div id="login-reset-error" class="field-error" hidden></div>
+        </div>
+      </form>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-ghost btn-compact" command="close" commandfor="login-reset-dialog">Cancel</button>
+        <button type="submit" form="login-reset-form" class="btn btn-primary">Send reset instructions</button>
+      </div>
+    </dialog>
+
+    <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+      import { initLoginPage } from '../scripts/login';
+
+      initLoginPage();
+    </script>
+  </body>
+</html>

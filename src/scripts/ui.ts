@@ -905,21 +905,18 @@ export function syncShellState() {
   for (const el of document.querySelectorAll<HTMLElement>('[data-workspace-name]')) {
     el.textContent = st.workspaceName;
   }
+  for (const el of document.querySelectorAll<HTMLElement>('[data-account-name]')) {
+    el.textContent = st.accountName;
+  }
 }
 
-export function initGlobalUI() {
+export function initStandaloneUI() {
   syncThemeIndicators();
-  syncShellState();
-  bindCustomSelectsAndMenus(document);
-
-  subscribe(syncShellState);
 
   darkMedia.addEventListener('change', syncThemeIndicators);
   window.addEventListener('storage', (e) => {
     if (e.key === THEME_STORAGE_KEY) syncThemeIndicators();
   });
-  window.addEventListener('resize', () => syncTabIndicators(false));
-  document.fonts?.ready?.then(() => syncTabIndicators(false));
 
   // Invoker commands fallback for browsers without HTMLButtonElement.prototype.commandForElement
   if (!('commandForElement' in HTMLButtonElement.prototype)) {
@@ -955,6 +952,30 @@ export function initGlobalUI() {
       });
     }
   }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    const themeBtn = target.closest<HTMLElement>('[data-theme-choice]');
+    if (!themeBtn) return;
+    const choice = themeBtn.dataset.themeChoice as ThemeChoice;
+    setThemeChoice(choice);
+    const accountPopover = document.getElementById('account-menu-popover');
+    if (accountPopover?.matches(':popover-open')) {
+      accountPopover.hidePopover();
+    }
+  });
+}
+
+export function initGlobalUI() {
+  initStandaloneUI();
+  syncShellState();
+  bindCustomSelectsAndMenus(document);
+
+  subscribe(syncShellState);
+
+  window.addEventListener('resize', () => syncTabIndicators(false));
+  document.fonts?.ready?.then(() => syncTabIndicators(false));
 
   // Always clear stale dialog.returnValue on close
   for (const dlg of document.querySelectorAll<HTMLDialogElement>('dialog')) {
@@ -1070,16 +1091,6 @@ export function initGlobalUI() {
   document.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
-
-    const themeBtn = target.closest<HTMLElement>('[data-theme-choice]');
-    if (themeBtn) {
-      const choice = themeBtn.dataset.themeChoice as ThemeChoice;
-      setThemeChoice(choice);
-      if (accountPopover?.matches(':popover-open')) {
-        accountPopover.hidePopover();
-      }
-      return;
-    }
 
     const copyBtn = target.closest<HTMLElement>('[data-copy-text]');
     if (copyBtn) {

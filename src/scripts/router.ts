@@ -168,6 +168,7 @@ export function initInstantRouter() {
   document.addEventListener('pointerenter', (event) => {
     const target = event.target instanceof Element ? event.target.closest('a[href]') : null;
     if (!(target instanceof HTMLAnchorElement)) return;
+    if (target.dataset.noSpa !== undefined) return;
     const url = new URL(target.href, window.location.origin);
     if (url.origin === window.location.origin) {
       void fetchAndCache(url.pathname);

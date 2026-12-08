@@ -1,0 +1,60 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  path?: string;
+  ogImage?: string;
+}
+
+const DEFAULT_DESC =
+  'Webhook routing telemetry console, delivery inspector, design tokens, and interactive operational controls.';
+
+const {
+  title,
+  description = DEFAULT_DESC,
+  path = Astro.url.pathname,
+  ogImage = '/og-karsa.png'
+} = Astro.props;
+
+const baseUrl = Astro.site ?? new URL('https://karsa.ryanda.my.id');
+const canonicalUrl = new URL(path, baseUrl).toString();
+const ogImageUrl = new URL(ogImage, baseUrl).toString();
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#F4F4F7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="canonical" href={canonicalUrl} />
+
+<title>{title}</title>
+<meta name="description" content={description} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Karsa Console" />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="2400" />
+<meta property="og:image:height" content="1260" />
+<meta property="og:image:alt" content="Karsa Console webhook delivery chart, live payload probe, and endpoint summary" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+<meta name="twitter:image:alt" content="Karsa Console webhook routing telemetry workspace" />
+
+<script is:inline>
+  try {
+    var savedTheme = localStorage.getItem('karsa-color-scheme');
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.setAttribute('content', savedTheme);
+    }
+  } catch (e) {}
+</script>

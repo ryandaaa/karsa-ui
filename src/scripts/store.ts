@@ -10,6 +10,8 @@ import {
 
 export interface WorkspaceState {
   workspaceName: string;
+  accountName: string;
+  accountEmail: string;
   defaultRegion: string;
   autoRetry: boolean;
   strictTls: boolean;
@@ -25,6 +27,8 @@ const STORAGE_KEY = 'karsa-ui-state-v1';
 
 const defaultState = (): WorkspaceState => ({
   workspaceName: 'Karsa',
+  accountName: 'Ryanda',
+  accountEmail: 'ryanda@karsa.dev',
   defaultRegion: 'eu-west-1',
   autoRetry: true,
   strictTls: false,
@@ -84,7 +88,7 @@ export function updateSettings(
   patch: Partial<
     Pick<
       WorkspaceState,
-      'workspaceName' | 'defaultRegion' | 'autoRetry' | 'strictTls' | 'timeframe' | 'sidebarCollapsed' | 'sidebarWidth'
+      'workspaceName' | 'accountName' | 'accountEmail' | 'defaultRegion' | 'autoRetry' | 'strictTls' | 'timeframe' | 'sidebarCollapsed' | 'sidebarWidth'
     >
   >
 ) {
