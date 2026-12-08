@@ -1,0 +1,75 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import { EDGE_REGIONS, INITIAL_ENDPOINTS } from '../data/karsaData';
+import StatusText from '../components/StatusText.astro';
+import RowIconButton from '../components/RowIconButton.astro';
+---
+
+<AppLayout title="Analytics · Karsa" page="analytics">
+  <header class="page-header">
+    <h1 class="page-title" tabindex="-1">Analytics</h1>
+    <div class="segmented" role="group" aria-label="Filter edge region">
+      <button type="button" class="seg-item" data-an-region="all" aria-pressed="true">All regions</button>
+      <button type="button" class="seg-item" data-an-region="eu-west-1" aria-pressed="false">eu-west-1</button>
+      <button type="button" class="seg-item" data-an-region="us-east-1" aria-pressed="false">us-east-1</button>
+      <button type="button" class="seg-item" data-an-region="ap-southeast-1" aria-pressed="false">ap-southeast-1</button>
+    </div>
+  </header>
+
+  <section class="three-col-grid" id="an-region-cards" aria-label="Edge region latency">
+    {EDGE_REGIONS.map((r) => (
+      <div class="panel panel-pad" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="panel-head" style="margin-bottom:0;">
+          <span class="panel-title endpoint-path">{r.region}</span>
+          <StatusText status={r.status} />
+        </div>
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px;">
+          <span class="latency-num" style="font-size:24px;">{r.medianMs} <span class="latency-unit">ms</span></span>
+          <span class="field-hint" style="font-variant-numeric:tabular-nums;">p95: {r.p95Ms} ms</span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid var(--border-soft);">
+          <span class="field-hint">{r.city} · {r.sharePct}% traffic</span>
+          <RowIconButton icon="eye" label={`Inspect ${r.region} edge region`} title="Inspect region" data-inspect-region={r.region} />
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section aria-label="Endpoint latency breakdown">
+    <div tabindex="0" role="region" aria-label="Latency breakdown table" class="table-wrapper">
+      <table class="k-table">
+        <caption class="visually-hidden">Endpoints sorted by p95 latency</caption>
+        <thead>
+          <tr>
+            <th scope="col">Endpoint</th>
+            <th scope="col">Region</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="num">p95 Latency</th>
+            <th scope="col" class="num">24h Share</th>
+            <th scope="col" class="num">Inspect</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[...INITIAL_ENDPOINTS]
+            .sort((a, b) => b.p95Ms - a.p95Ms)
+            .map((ep) => {
+              const totalVol = INITIAL_ENDPOINTS.reduce((acc, x) => acc + x.volume24h, 0);
+              const pct = ((ep.volume24h / totalVol) * 100).toFixed(1);
+              return (
+                <tr>
+                  <td data-label="Endpoint"><span class="endpoint-path">{ep.path}</span></td>
+                  <td data-label="Region" class="muted-cell">{ep.region}</td>
+                  <td data-label="Status"><StatusText status={ep.status} /></td>
+                  <td data-label="p95 Latency" class="num">{ep.p95Ms} ms</td>
+                  <td data-label="24h Share" class="num">{pct}%</td>
+                  <td data-label="Inspect" class="num">
+                    <RowIconButton icon="eye" label={`Inspect ${ep.region} region for ${ep.path}`} title="Inspect region" data-inspect-region={ep.region} />
+                  </td>
+                </tr>
+              );
+            })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</AppLayout>

@@ -1,0 +1,54 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import { INITIAL_API_KEYS } from '../data/karsaData';
+---
+
+<AppLayout title="API Keys · Karsa" page="api-keys">
+  <header class="page-header">
+    <h1 class="page-title" tabindex="-1">API Keys</h1>
+    <div class="header-actions">
+      <button type="button" id="open-new-key-btn" class="btn btn-primary">
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M7 2.5V11.5M2.5 7H11.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span>Create Key</span>
+      </button>
+    </div>
+  </header>
+
+  <section aria-label="Workspace API keys">
+    <div id="keys-table-wrapper" tabindex="0" role="region" aria-label="Workspace API keys table" class="table-wrapper">
+      <table class="k-table">
+        <caption class="visually-hidden">Workspace API keys</caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Prefix</th>
+            <th scope="col">Scope</th>
+            <th scope="col" class="num">Last Used</th>
+            <th scope="col" class="num">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="keys-table-body">
+          {INITIAL_API_KEYS.map((k) => (
+            <tr>
+              <td data-label="Name" style="font-weight:500;">{k.name}</td>
+              <td data-label="Prefix"><span class="inline-code">{k.prefix}</span></td>
+              <td data-label="Scope" class="muted-cell">{k.scope}</td>
+              <td data-label="Last Used" class="num muted-cell">{k.lastUsed}</td>
+              <td data-label="Actions" class="num"><span class="muted-cell">Active</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div id="keys-empty-state" class="empty-box" hidden>
+      <div>
+        <div class="empty-title">No API keys active</div>
+        <div class="empty-desc">Create a scoped API key to authenticate CLI or backend webhook operations.</div>
+      </div>
+      <button type="button" id="keys-empty-create-btn" class="btn btn-primary">Create Key</button>
+    </div>
+  </section>
+</AppLayout>

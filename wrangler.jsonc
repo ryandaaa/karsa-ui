@@ -1,0 +1,15 @@
+{
+  "name": "karsa-ui",
+  "account_id": "1c73f06b1e20ec6d3ed31016c7937acd",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash"
+  },
+  "routes": [
+    {
+      "pattern": "karsa.ryanda.my.id",
+      "custom_domain": true
+    }
+  ]
+}

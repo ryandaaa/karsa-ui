@@ -1,0 +1,221 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import CustomSelect from '../components/CustomSelect.astro';
+import Switch from '../components/Switch.astro';
+import StatusText from '../components/StatusText.astro';
+import { INITIAL_ENDPOINTS } from '../data/karsaData';
+---
+
+<AppLayout title="Overview · Karsa" page="overview">
+  <header class="page-header">
+    <h1 class="page-title" tabindex="-1">Overview</h1>
+    <div class="header-actions">
+      <div class="segmented" role="group" aria-label="Time range">
+        <button type="button" class="seg-item" data-timeframe-btn="7D" aria-pressed="false">7D</button>
+        <button type="button" class="seg-item" data-timeframe-btn="30D" aria-pressed="true">30D</button>
+        <button type="button" class="seg-item" data-timeframe-btn="90D" aria-pressed="false">90D</button>
+      </div>
+      <button type="button" class="btn btn-primary" data-open-new-endpoint>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M7 2.5V11.5M2.5 7H11.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span>New Endpoint</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="middle-grid" aria-label="Request volume, latency, and endpoints">
+    <div class="ov-left-col">
+      <div class="panel chart-panel">
+        <div>
+          <div class="panel-head" style="margin-bottom:4px;">
+            <h2 class="panel-title">Delivery throughput &amp; retries</h2>
+            <div class="chart-legend" aria-label="Chart series legend">
+              <span class="leg-item"><span class="leg-dot" aria-hidden="true"></span>Delivered</span>
+              <span class="leg-item"><span class="leg-dash" aria-hidden="true"></span>7d avg</span>
+              <span class="leg-item"><span class="leg-retry" aria-hidden="true"></span>Retries</span>
+            </div>
+          </div>
+          <div class="hero-metric-row">
+            <span class="hero-number" id="ov-total">142,890</span>
+            <span class="metric-delta" id="ov-delta">+8.4%</span>
+            <span class="metric-period" id="ov-comparison">vs prior 30d</span>
+          </div>
+        </div>
+
+        <div class="chart-wrap" id="ov-chart-wrap">
+          <noscript>Enable JavaScript to interact with daily chart points.</noscript>
+        </div>
+      </div>
+
+      <section aria-label="Active endpoints">
+        <div class="table-toolbar">
+          <search class="search-box">
+            <label for="ov-filter-input" class="visually-hidden">Filter endpoints</label>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5" />
+              <path d="M10.7 10.7L13.8 13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <input
+              id="ov-filter-input"
+              type="search"
+              placeholder="Filter endpoints..."
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              data-page-filter-input
+            />
+            <span class="kbd" aria-hidden="true">/</span>
+          </search>
+
+          <div class="filter-group">
+            <CustomSelect
+              id="ov-status-filter"
+              prefixLabel="Status"
+              ariaLabel="Filter by endpoint status"
+              selectedValue="All"
+              options={[
+                { value: 'All', label: 'All' },
+                { value: 'Active', label: 'Active' },
+                { value: 'Degraded', label: 'Degraded' },
+                { value: 'Paused', label: 'Paused' }
+              ]}
+            />
+            <CustomSelect
+              id="ov-region-filter"
+              prefixLabel="Region"
+              ariaLabel="Filter by edge region"
+              selectedValue="All"
+              options={[
+                { value: 'All', label: 'All' },
+                { value: 'eu-west-1', label: 'eu-west-1' },
+                { value: 'us-east-1', label: 'us-east-1' },
+                { value: 'ap-southeast-1', label: 'ap-southeast-1' }
+              ]}
+            />
+          </div>
+        </div>
+
+        <div id="ov-table-wrapper" tabindex="0" role="region" aria-label="Endpoints telemetry table" class="table-wrapper">
+          <table class="k-table">
+            <caption class="visually-hidden">Active webhook endpoints and latency</caption>
+            <thead>
+              <tr>
+                <th scope="col">Endpoint</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="num">p95</th>
+                <th scope="col" class="num">24h Vol</th>
+                <th scope="col" class="num">Last Triggered</th>
+              </tr>
+            </thead>
+            <tbody id="ov-table-body">
+              {INITIAL_ENDPOINTS.map((ep) => (
+                <tr>
+                  <td data-label="Endpoint"><span class="endpoint-path">{ep.path}</span></td>
+                  <td data-label="Status"><StatusText status={ep.status} /></td>
+                  <td data-label="p95 Latency" class="num">{ep.p95Ms} ms</td>
+                  <td data-label="24h Volume" class="num">{ep.volume24h.toLocaleString()}</td>
+                  <td data-label="Action" class="num">
+                    <span class="muted-cell">{ep.lastTriggered}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div id="ov-empty-state" class="empty-box" hidden>
+          <div>
+            <div class="empty-title">No endpoints match this filter</div>
+            <div class="empty-desc">Try clearing the status or region filters to show all configured endpoints.</div>
+          </div>
+          <button type="button" id="ov-clear-filters-btn" class="btn btn-secondary">Clear filters</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="right-stack">
+      <div class="panel panel-pad">
+        <div class="panel-head">
+          <h2 class="panel-title">Response latency</h2>
+        </div>
+        <div class="latency-value-row">
+          <span class="latency-num" id="ov-median-ms">48</span>
+          <span class="latency-unit">ms median</span>
+        </div>
+        <div class="dist-track" aria-hidden="true">
+          <div class="dist-fill" id="ov-latency-fill" style="width:32%;"></div>
+          <div class="dist-marker" id="ov-latency-marker" style="left:75%;"></div>
+        </div>
+        <div class="dist-legend">
+          <span class="legend-left" id="ov-p50-legend">p50: 48 ms</span>
+          <span class="legend-right">
+            <span class="legend-swatch" aria-hidden="true"></span>
+            <span id="ov-p95-legend">p95: 112 ms</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="panel panel-pad">
+        <div class="panel-head">
+          <h2 class="panel-title">Delivery controls</h2>
+        </div>
+        <div class="control-rows">
+          <Switch
+            id="ov-switch-retry"
+            label="Auto-retry failed"
+            description="Up to 3 backoff attempts"
+            checked={true}
+          />
+          <Switch
+            id="ov-switch-tls"
+            label="Strict TLS verify"
+            description="Reject self-signed certs"
+            checked={false}
+          />
+        </div>
+      </div>
+
+      <div class="panel panel-pad" style="flex:1; display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+        <div class="panel-head" style="gap:8px;">
+          <h2 class="panel-title">Live payload probe</h2>
+          <CustomSelect
+            id="ov-probe-endpoint-select"
+            ariaLabel="Select endpoint for payload probe"
+            selectedValue="/v1/webhooks/orders"
+            options={INITIAL_ENDPOINTS.map((ep) => ({
+              value: ep.path,
+              label: ep.path.replace('/v1', '')
+            }))}
+          />
+        </div>
+
+        <div id="ov-probe-console" class="probe-console" aria-label="Sample signed webhook request">
+          <div class="probe-line"><span class="probe-method">POST</span> https://api.karsa.dev/v1/webhooks/orders</div>
+          <div class="probe-line"><span class="probe-key">X-Karsa-Sig:</span> whsec_9f2a8c4e71b0...e42d</div>
+          <div class="probe-line"><span class="probe-key">Body:</span> {`{"event":"order.created","ok":true}`}</div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--ink-muted);">
+          <span id="ov-probe-status">Last probe: HTTP 200 · 42 ms</span>
+          <span id="ov-probe-region" class="endpoint-path" style="font-size:11px;">eu-west-1</span>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <a href="/endpoints" class="btn btn-ghost btn-compact" data-nav-link style="padding-left:0;">
+            All endpoints ->
+          </a>
+          <button
+            type="button"
+            id="ov-probe-send-btn"
+            class="btn btn-ink"
+            style="min-height:32px; padding:0 12px; font-size:12px;"
+          >
+            Send test event
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</AppLayout>

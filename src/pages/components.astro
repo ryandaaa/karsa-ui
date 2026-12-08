@@ -1,0 +1,209 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import Switch from '../components/Switch.astro';
+import StatusText from '../components/StatusText.astro';
+---
+
+<AppLayout title="Components · Karsa" page="components">
+  <header class="page-header">
+    <h1 class="page-title" tabindex="-1">Components</h1>
+    <div class="header-actions">
+      <button type="button" class="btn btn-secondary" data-open-new-endpoint>Open floating drawer</button>
+    </div>
+  </header>
+
+  <section class="two-col-equal" aria-label="Buttons and inputs">
+    <div class="panel panel-pad">
+      <div class="panel-head" style="margin-bottom:16px;">
+        <h2 class="panel-title">Buttons &amp; focus ring</h2>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+          <button type="button" id="spec-btn-save" class="btn btn-primary">Save changes</button>
+          <a href="/deliveries" class="btn btn-secondary" data-nav-link>Inspect logs</a>
+          <button type="button" id="spec-btn-delete" class="btn btn-danger">Delete endpoint</button>
+          <button type="button" class="btn btn-secondary btn-compact">Compact</button>
+          <button type="button" class="btn btn-secondary" disabled>Disabled</button>
+        </div>
+        <p class="field-hint">Use Tab to move focus and observe the 2px high-contrast keyboard ring.</p>
+      </div>
+    </div>
+
+    <div class="panel panel-pad">
+      <div class="panel-head" style="margin-bottom:16px;">
+        <h2 class="panel-title">Text inputs &amp; live validation</h2>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="field">
+          <label for="spec-url-input" class="field-label">Endpoint URL</label>
+          <input
+            id="spec-url-input"
+            type="url"
+            class="input-control"
+            style="font-family:var(--font-mono); font-size:12.5px;"
+            value="https://api.karsa.dev/v1/orders"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="spec-secret-input" class="field-label">Signing secret</label>
+            <span class="field-hint">Min 32 chars</span>
+          </div>
+          <input
+            id="spec-secret-input"
+            type="text"
+            class="input-control"
+            style="font-family:var(--font-mono); font-size:12.5px;"
+            value="whsec_short_key"
+            aria-invalid="true"
+            aria-describedby="spec-secret-error"
+          />
+          <div id="spec-secret-error" class="field-error">
+            Secret must be at least 32 characters.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="three-col-grid" aria-label="Selection, tabs, and feedback">
+    <div class="panel panel-pad">
+      <div class="panel-head" style="margin-bottom:14px;">
+        <h2 class="panel-title">Selection controls</h2>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <Switch id="spec-sw-1" label="Auto-retry failed" checked={true} specimen={true} />
+        <Switch id="spec-sw-2" label="Strict TLS verify" checked={false} specimen={true} />
+        <Switch id="spec-sw-3" label="Legacy webhook v1" checked={false} disabled={true} />
+        <hr style="border:none; height:1px; background:var(--border-soft); margin:4px 0;" />
+        <label class="check-label">
+          <input type="checkbox" class="k-checkbox" checked />
+          <span class="endpoint-path">order.created</span>
+        </label>
+        <label class="check-label">
+          <input type="checkbox" class="k-checkbox" checked />
+          <span class="endpoint-path">invoice.failed</span>
+        </label>
+        <label class="check-label">
+          <input type="checkbox" class="k-checkbox" />
+          <span class="endpoint-path">customer.deleted</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="panel panel-pad">
+      <div class="panel-head" style="margin-bottom:14px;">
+        <h2 class="panel-title">Tabs, status &amp; keys</h2>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="tabs-bar" role="tablist" aria-label="Specimen tabs">
+          <button type="button" role="tab" id="spec-tab-ov" class="tab-btn" data-spec-tab="overview" aria-selected="true">Overview</button>
+          <button type="button" role="tab" id="spec-tab-del" class="tab-btn" data-spec-tab="deliveries" aria-selected="false">Deliveries</button>
+          <button type="button" role="tab" id="spec-tab-set" class="tab-btn" data-spec-tab="settings" aria-selected="false">Settings</button>
+        </div>
+
+        <div role="tabpanel" aria-labelledby="spec-tab-ov" data-spec-panel="overview" class="field-hint">
+          Showing summary telemetry tab panel. Use Arrow keys to switch tabs.
+        </div>
+        <div role="tabpanel" aria-labelledby="spec-tab-del" data-spec-panel="deliveries" class="field-hint" hidden>
+          Showing webhook delivery attempt logs panel.
+        </div>
+        <div role="tabpanel" aria-labelledby="spec-tab-set" data-spec-panel="settings" class="field-hint" hidden>
+          Showing policy and signing configuration panel.
+        </div>
+
+        <hr style="border:none; height:1px; background:var(--border-soft);" />
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <StatusText status="Active" />
+          <StatusText status="Degraded" />
+          <StatusText status="Paused" />
+        </div>
+
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="kbd">⌘K</span>
+          <span class="kbd">Esc</span>
+          <span class="kbd">/</span>
+          <span class="inline-code">/v1/webhooks/orders</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel panel-pad" style="display:flex; flex-direction:column; justify-content:space-between; gap:14px;">
+      <div class="panel-head">
+        <h2 class="panel-title">Feedback &amp; alerts</h2>
+      </div>
+
+      <div class="inline-alert">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="color:var(--accent-ink); flex-shrink:0; margin-top:1px;">
+          <path d="M8 2.4L14 13H2L8 2.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M8 6.3V9.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="8" cy="11.2" r="0.7" fill="currentColor" />
+        </svg>
+        <div>
+          <div class="alert-title">Delivery paused after 5 timeouts</div>
+          <div class="alert-desc">Upstream endpoint stopped responding on TLS handshake.</div>
+          <button type="button" id="spec-btn-retry-alert" class="btn btn-ghost btn-compact" style="margin-top:6px; padding-left:0; color:var(--accent-ink);">
+            Retry delivery
+          </button>
+        </div>
+      </div>
+
+      <button type="button" id="spec-btn-toast" class="btn btn-secondary">
+        Trigger live toast notification
+      </button>
+    </div>
+  </section>
+
+  <section class="panel panel-pad" aria-label="Operational state showcase">
+    <div class="page-header" style="margin-bottom:18px;">
+      <h2 class="panel-title">Resilience states (without skeletons)</h2>
+      <div class="segmented" role="group" aria-label="Select state preview">
+        <button type="button" class="seg-item" data-state-mode="empty" aria-pressed="true">Empty</button>
+        <button type="button" class="seg-item" data-state-mode="updating" aria-pressed="false">Updating</button>
+        <button type="button" class="seg-item" data-state-mode="error" aria-pressed="false">Error</button>
+        <button type="button" class="seg-item" data-state-mode="ready" aria-pressed="false">Ready</button>
+      </div>
+    </div>
+
+    <div data-state-view="empty" class="empty-box">
+      <div>
+        <div class="empty-title">No endpoints configured yet</div>
+        <div class="empty-desc">Create an endpoint to start receiving signed order and billing events.</div>
+      </div>
+      <button type="button" class="btn btn-primary" data-open-new-endpoint>New Endpoint</button>
+    </div>
+
+    <div data-state-view="updating" class="panel panel-pad" style="background:var(--surface-rail);" hidden>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="control-name">Syncing edge telemetry across regions...</span>
+        <span class="field-hint" style="font-variant-numeric:tabular-nums;">3 of 4 completed</span>
+      </div>
+      <progress class="progress-bar" value="75" max="100" aria-label="Telemetry sync progress">75%</progress>
+    </div>
+
+    <div data-state-view="error" class="empty-box" style="border-style:solid; border-color:var(--accent-border); background:var(--accent-tint);" hidden>
+      <div>
+        <div class="empty-title">Could not load endpoint metrics</div>
+        <div class="empty-desc">Request timed out after 10s. Check upstream network access and try again.</div>
+      </div>
+      <button type="button" id="spec-try-again-btn" class="btn btn-secondary">Try again</button>
+    </div>
+
+    <div data-state-view="ready" class="empty-box" style="border-style:solid;" hidden>
+      <div>
+        <div class="empty-title">All 4 endpoints responding normally</div>
+        <div class="empty-desc">Last edge verification finished 2s ago with median latency 48 ms.</div>
+      </div>
+      <a href="/" class="btn btn-secondary" data-nav-link>Return to Overview</a>
+    </div>
+  </section>
+</AppLayout>

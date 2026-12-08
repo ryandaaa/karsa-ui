@@ -1,0 +1,83 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import CustomSelect from '../components/CustomSelect.astro';
+import Switch from '../components/Switch.astro';
+---
+
+<AppLayout title="Settings · Karsa" page="settings">
+  <header class="page-header">
+    <h1 class="page-title" tabindex="-1">Settings</h1>
+    <div class="header-actions">
+      <button type="button" id="open-settings-manifest-btn" class="btn btn-secondary">View manifest</button>
+    </div>
+  </header>
+
+  <form id="settings-form" style="display:flex; flex-direction:column; gap:20px; max-width:760px;">
+    <section class="panel panel-pad" aria-label="Appearance">
+      <div class="panel-head" style="margin-bottom:14px;">
+        <div>
+          <h2 class="panel-title">Appearance</h2>
+          <p class="field-hint" style="margin-top:3px;">Override the operating system color scheme or keep system sync.</p>
+        </div>
+      </div>
+
+      <div class="segmented" role="group" aria-label="Color scheme">
+        <button type="button" class="seg-item" data-theme-choice="system" aria-pressed="true">
+          <span>System (<span data-system-theme-hint>Currently light</span>)</span>
+        </button>
+        <button type="button" class="seg-item" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" class="seg-item" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </section>
+
+    <section class="panel panel-pad" aria-label="Workspace defaults">
+      <div class="panel-head" style="margin-bottom:16px;">
+        <h2 class="panel-title">Workspace defaults</h2>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="two-col-equal">
+          <div class="field">
+            <label for="set-workspace-name" class="field-label">Workspace name</label>
+            <input id="set-workspace-name" type="text" class="input-control" value="Karsa" required />
+          </div>
+
+          <div class="field">
+            <span class="field-label">Default routing region</span>
+            <CustomSelect
+              id="set-region-select"
+              ariaLabel="Default routing region"
+              selectedValue="eu-west-1"
+              fullWidth={true}
+              options={[
+                { value: 'eu-west-1', label: 'eu-west-1 (Dublin)' },
+                { value: 'us-east-1', label: 'us-east-1 (Virginia)' },
+                { value: 'ap-southeast-1', label: 'ap-southeast-1 (Singapore)' }
+              ]}
+            />
+          </div>
+        </div>
+
+        <hr style="border:none; height:1px; background:var(--border-soft);" />
+
+        <Switch
+          id="set-switch-retry"
+          label="Auto-retry failed deliveries"
+          description="Apply exponential backoff up to 3 attempts on new endpoints."
+          checked={true}
+        />
+
+        <Switch
+          id="set-switch-tls"
+          label="Strict TLS verification"
+          description="Reject self-signed or expired certificates at the edge."
+          checked={false}
+        />
+      </div>
+    </section>
+
+    <div style="display:flex; justify-content:flex-end;">
+      <button type="submit" class="btn btn-primary">Save settings</button>
+    </div>
+  </form>
+</AppLayout>

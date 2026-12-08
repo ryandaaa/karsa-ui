@@ -1,0 +1,32 @@
+---
+interface Props {
+  id: string;
+  label: string;
+  description?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  settingKey?: string;
+  specimen?: boolean;
+}
+
+const { id, label, description, checked = false, disabled = false, settingKey, specimen = false } = Astro.props;
+---
+
+<div class="control-row">
+  <div class="control-copy">
+    <label for={id} class="control-name">{label}</label>
+    {description && <span class="control-desc">{description}</span>}
+  </div>
+  <button
+    id={id}
+    type="button"
+    role="switch"
+    class="switch-btn"
+    aria-checked={checked ? 'true' : 'false'}
+    disabled={disabled}
+    data-setting-key={settingKey}
+    data-specimen-switch={specimen ? 'true' : undefined}
+  >
+    <span class="switch-thumb" aria-hidden="true"></span>
+  </button>
+</div>

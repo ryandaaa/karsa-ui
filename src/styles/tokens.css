@@ -1,0 +1,254 @@
+:root {
+  color-scheme: light dark;
+
+  --font-display: 'Onest Variable', 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: 'Onest Variable', 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrainsMono Nerd Font Mono', ui-monospace, monospace;
+
+  /* Radius system: 4px micro / 6px control / 8px surface / 12px shell card */
+  --radius-micro: 4px;
+  --radius-control: 6px;
+  --radius-surface: 8px;
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+
+  /* Smooth UI Motion */
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-control: 140ms;
+  --dur-overlay: 170ms;
+
+  /* Raw light & dark palettes (all text pairs verified >= 4.5:1 WCAG AA) */
+  --surface-canvas-light: #F1F1F5;
+  --surface-canvas-dark: #09090B;
+
+  --surface-rail-light: #F1F1F5;
+  --surface-rail-dark: #09090B;
+
+  --surface-card-light: #FFFFFF;
+  --surface-card-dark: #121216;
+
+  --surface-panel-light: #FFFFFF;
+  --surface-panel-dark: #16161B;
+
+  --surface-elevated-light: #FFFFFF;
+  --surface-elevated-dark: #1B1B22;
+
+  --surface-subtle-light: #EFEFF4;
+  --surface-subtle-dark: #1B1B22;
+
+  --surface-hover-light: #F5F5F9;
+  --surface-hover-dark: #1F1F27;
+
+  --border-hairline-light: #E2E2EA;
+  --border-hairline-dark: #25252E;
+
+  --border-soft-light: #ECECF2;
+  --border-soft-dark: #1F1F27;
+
+  --border-strong-light: #D4D4DF;
+  --border-strong-dark: #343440;
+
+  --border-control-light: #92929F;
+  --border-control-dark: #6A6A77;
+
+  --ink-primary-light: #111113;
+  --ink-primary-dark: #F4F4F6;
+
+  --ink-secondary-light: #585863;
+  --ink-secondary-dark: #A1A1AC;
+
+  --ink-muted-light: #686874;
+  --ink-muted-dark: #8A8A96;
+
+  --accent-solid-light: #C93E17;
+  --accent-solid-dark: #C93E17;
+
+  --accent-hover-light: #B23512;
+  --accent-hover-dark: #B23512;
+
+  --accent-ink-light: #C93E17;
+  --accent-ink-dark: #F0643C;
+
+  --accent-tint-light: #FFF7F5;
+  --accent-tint-dark: #1E1310;
+
+  --accent-border-light: rgba(201, 62, 23, 0.34);
+  --accent-border-dark: rgba(240, 100, 60, 0.42);
+
+  /* Resolved semantic tokens (defaulting to light-dark()) */
+  --surface-canvas: var(--surface-canvas-light);
+  --surface-rail: var(--surface-rail-light);
+  --surface-card: var(--surface-card-light);
+  --surface-panel: var(--surface-panel-light);
+  --surface-elevated: var(--surface-elevated-light);
+  --surface-subtle: var(--surface-subtle-light);
+  --surface-hover: var(--surface-hover-light);
+
+  --border-hairline: var(--border-hairline-light);
+  --border-soft: var(--border-soft-light);
+  --border-strong: var(--border-strong-light);
+  --border-control: var(--border-control-light);
+
+  --ink-primary: var(--ink-primary-light);
+  --ink-secondary: var(--ink-secondary-light);
+  --ink-muted: var(--ink-muted-light);
+
+  --accent-solid: var(--accent-solid-light);
+  --accent-hover: var(--accent-hover-light);
+  --accent-ink: var(--accent-ink-light);
+  --accent-tint: var(--accent-tint-light);
+  --accent-border: var(--accent-border-light);
+
+  --focus-ring: var(--ink-primary);
+  --switch-off-bg: #DFDFE6;
+  --switch-disabled-bg: #EFEFF4;
+  --chart-stroke: #18181B;
+  --chart-secondary: #5B6B82;
+  --chart-grid: #F1F1F5;
+  --chart-baseline: #EAEAEF;
+  --chart-ref-line: #D4D4DC;
+  --chart-wash: rgba(24, 24, 27, 0.16);
+  --chart-wash-mid: rgba(24, 24, 27, 0.04);
+  --chart-avg-wash: rgba(91, 107, 130, 0.14);
+  --chart-avg-wash-mid: rgba(91, 107, 130, 0.03);
+  --chart-retry-wash: rgba(201, 62, 23, 0.24);
+  --chart-retry-wash-mid: rgba(201, 62, 23, 0.06);
+  --chart-glow-main: rgba(24, 24, 27, 0.22);
+  --chart-glow-avg: rgba(91, 107, 130, 0.24);
+  --chart-glow-retry: rgba(201, 62, 23, 0.34);
+  --track-bg: #F0F0F4;
+  --track-fill: #1C1C20;
+
+  --backdrop-scrim: rgba(17, 17, 19, 0.24);
+  --shadow-card: 0 1px 2px rgba(17, 17, 19, 0.03);
+  --shadow-popover: 0 8px 22px -4px rgba(17, 17, 19, 0.12), 0 1px 3px rgba(17, 17, 19, 0.06);
+  --shadow-drawer: 0 8px 24px rgba(17, 17, 19, 0.12), 0 24px 52px -12px rgba(17, 17, 19, 0.20);
+  --shadow-chip: 0 1px 2px rgba(17, 17, 19, 0.04);
+
+  --scrollbar-thumb: rgba(110, 110, 123, 0.28);
+  --scrollbar-track: transparent;
+
+  @media (prefers-color-scheme: dark) {
+    --surface-canvas: var(--surface-canvas-dark);
+    --surface-rail: var(--surface-rail-dark);
+    --surface-card: var(--surface-card-dark);
+    --surface-panel: var(--surface-panel-dark);
+    --surface-elevated: var(--surface-elevated-dark);
+    --surface-subtle: var(--surface-subtle-dark);
+    --surface-hover: var(--surface-hover-dark);
+
+    --border-hairline: var(--border-hairline-dark);
+    --border-soft: var(--border-soft-dark);
+    --border-strong: var(--border-strong-dark);
+    --border-control: var(--border-control-dark);
+
+    --ink-primary: var(--ink-primary-dark);
+    --ink-secondary: var(--ink-secondary-dark);
+    --ink-muted: var(--ink-muted-dark);
+
+    --accent-solid: var(--accent-solid-dark);
+    --accent-hover: var(--accent-hover-dark);
+    --accent-ink: var(--accent-ink-dark);
+    --accent-tint: var(--accent-tint-dark);
+    --accent-border: var(--accent-border-dark);
+
+    --switch-off-bg: #2B2B33;
+    --switch-disabled-bg: #1D1D23;
+    --chart-stroke: #ECECF0;
+    --chart-secondary: #7E92AD;
+    --chart-grid: #1E1E26;
+    --chart-baseline: #282832;
+    --chart-ref-line: #363642;
+    --chart-wash: rgba(236, 236, 240, 0.18);
+    --chart-wash-mid: rgba(236, 236, 240, 0.04);
+    --chart-avg-wash: rgba(126, 146, 173, 0.18);
+    --chart-avg-wash-mid: rgba(126, 146, 173, 0.04);
+    --chart-retry-wash: rgba(240, 100, 60, 0.28);
+    --chart-retry-wash-mid: rgba(240, 100, 60, 0.07);
+    --chart-glow-main: rgba(236, 236, 240, 0.26);
+    --chart-glow-avg: rgba(126, 146, 173, 0.28);
+    --chart-glow-retry: rgba(240, 100, 60, 0.42);
+    --track-bg: #1F1F26;
+    --track-fill: #D4D4DC;
+
+    --backdrop-scrim: rgba(0, 0, 0, 0.56);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-popover: 0 12px 28px -6px rgba(0, 0, 0, 0.62);
+    --shadow-drawer: 0 12px 32px rgba(0, 0, 0, 0.55), 0 28px 60px -12px rgba(0, 0, 0, 0.72);
+    --shadow-chip: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+    --scrollbar-thumb: rgba(161, 161, 172, 0.26);
+    --scrollbar-track: transparent;
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --surface-canvas: light-dark(var(--surface-canvas-light), var(--surface-canvas-dark));
+    --surface-rail: light-dark(var(--surface-rail-light), var(--surface-rail-dark));
+    --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
+    --surface-panel: light-dark(var(--surface-panel-light), var(--surface-panel-dark));
+    --surface-elevated: light-dark(var(--surface-elevated-light), var(--surface-elevated-dark));
+    --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --surface-hover: light-dark(var(--surface-hover-light), var(--surface-hover-dark));
+
+    --border-hairline: light-dark(var(--border-hairline-light), var(--border-hairline-dark));
+    --border-soft: light-dark(var(--border-soft-light), var(--border-soft-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --border-control: light-dark(var(--border-control-light), var(--border-control-dark));
+
+    --ink-primary: light-dark(var(--ink-primary-light), var(--ink-primary-dark));
+    --ink-secondary: light-dark(var(--ink-secondary-light), var(--ink-secondary-dark));
+    --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+
+    --accent-solid: light-dark(var(--accent-solid-light), var(--accent-solid-dark));
+    --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+    --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+    --accent-tint: light-dark(var(--accent-tint-light), var(--accent-tint-dark));
+    --accent-border: light-dark(var(--accent-border-light), var(--accent-border-dark));
+
+    --switch-off-bg: light-dark(#DFDFE6, #2B2B33);
+    --switch-disabled-bg: light-dark(#EFEFF4, #1D1D23);
+    --chart-stroke: light-dark(#18181B, #ECECF0);
+    --chart-secondary: light-dark(#5B6B82, #7E92AD);
+    --chart-grid: light-dark(#F1F1F5, #1E1E26);
+    --chart-baseline: light-dark(#EAEAEF, #282832);
+    --chart-ref-line: light-dark(#D4D4DC, #363642);
+    --chart-wash: light-dark(rgba(24, 24, 27, 0.16), rgba(236, 236, 240, 0.18));
+    --chart-wash-mid: light-dark(rgba(24, 24, 27, 0.04), rgba(236, 236, 240, 0.04));
+    --chart-avg-wash: light-dark(rgba(91, 107, 130, 0.14), rgba(126, 146, 173, 0.18));
+    --chart-avg-wash-mid: light-dark(rgba(91, 107, 130, 0.03), rgba(126, 146, 173, 0.04));
+    --chart-retry-wash: light-dark(rgba(201, 62, 23, 0.24), rgba(240, 100, 60, 0.28));
+    --chart-retry-wash-mid: light-dark(rgba(201, 62, 23, 0.06), rgba(240, 100, 60, 0.07));
+    --chart-glow-main: light-dark(rgba(24, 24, 27, 0.22), rgba(236, 236, 240, 0.26));
+    --chart-glow-avg: light-dark(rgba(91, 107, 130, 0.24), rgba(126, 146, 173, 0.28));
+    --chart-glow-retry: light-dark(rgba(201, 62, 23, 0.34), rgba(240, 100, 60, 0.42));
+    --track-bg: light-dark(#F0F0F4, #1F1F26);
+    --track-fill: light-dark(#1C1C20, #D4D4DC);
+
+    --backdrop-scrim: light-dark(rgba(17, 17, 19, 0.24), rgba(0, 0, 0, 0.56));
+    --shadow-card: light-dark(0 1px 2px rgba(17, 17, 19, 0.03), 0 1px 2px rgba(0, 0, 0, 0.28));
+    --shadow-popover: light-dark(
+      0 8px 22px -4px rgba(17, 17, 19, 0.12),
+      0 12px 28px -6px rgba(0, 0, 0, 0.62)
+    );
+    --shadow-drawer: light-dark(
+      0 8px 24px rgba(17, 17, 19, 0.12),
+      0 12px 32px rgba(0, 0, 0, 0.65)
+    );
+    --shadow-chip: light-dark(0 1px 2px rgba(17, 17, 19, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35));
+
+    --scrollbar-thumb: light-dark(rgba(110, 110, 123, 0.28), rgba(161, 161, 172, 0.26));
+    --scrollbar-track: transparent;
+  }
+
+  /* Reflect manual override from <meta name="color-scheme"> back into CSS */
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: var(--accent-solid);
+}

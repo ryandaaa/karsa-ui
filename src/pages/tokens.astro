@@ -1,0 +1,123 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import RowIconButton from '../components/RowIconButton.astro';
+
+const colorTokens = [
+  { name: '--surface-canvas', light: '#F7F7F9', dark: '#09090B', role: 'Primary page canvas' },
+  { name: '--surface-rail', light: '#F3F3F6', dark: '#0E0E12', role: 'Sidebar and table headers' },
+  { name: '--surface-panel', light: '#FFFFFF', dark: '#141418', role: 'Elevated cards and data sheets' },
+  { name: '--border-hairline', light: '#E4E4EB', dark: '#26262F', role: 'Card and sidebar dividers' },
+  { name: '--border-control', light: '#92929F', dark: '#62626E', role: 'Form input boundaries (>= 3:1)' },
+  { name: '--ink-primary', light: '#111113', dark: '#F4F4F6', role: 'Primary headings and values' },
+  { name: '--ink-secondary', light: '#585863', dark: '#A1A1AC', role: 'Subtitles and column headers' },
+  { name: '--accent-solid', light: '#C93E17', dark: '#C93E17', role: 'Primary CTA and switch ON' },
+  { name: '--accent-ink', light: '#C93E17', dark: '#F0643C', role: 'Alert text and peak marker' }
+];
+
+const radiusTokens = [
+  { name: '--radius-micro', value: '4px', usage: 'Checkboxes, keycaps, inline code, compact row buttons' },
+  { name: '--radius-control', value: '6px', usage: 'Buttons, text inputs, nav items, segmented controls, tooltips' },
+  { name: '--radius-surface', value: '8px', usage: 'Cards, tables, popover menus, toasts, floating drawers' },
+  { name: '--radius-pill', value: '9999px', usage: 'Toggle switches only' }
+];
+---
+
+<AppLayout title="Tokens · Karsa" page="tokens">
+  <header class="page-header">
+    <h1 class="page-title" tabindex="-1">Design Tokens</h1>
+    <div class="header-actions">
+      <button type="button" id="open-token-export-btn" class="btn btn-primary">Export CSS</button>
+    </div>
+  </header>
+
+  <section aria-label="Color tokens">
+    <div tabindex="0" role="region" aria-label="Color token reference" class="table-wrapper">
+      <table class="k-table">
+        <caption class="visually-hidden">Color token values for light and dark themes</caption>
+        <thead>
+          <tr>
+            <th scope="col">Token</th>
+            <th scope="col">Light</th>
+            <th scope="col">Dark</th>
+            <th scope="col">Usage</th>
+            <th scope="col" class="num">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {colorTokens.map((t) => (
+            <tr>
+              <td data-label="Token"><span class="inline-code">{t.name}</span></td>
+              <td data-label="Light">
+                <span style="display:inline-flex; align-items:center; gap:8px;">
+                  <span style={`width:16px; height:16px; border-radius:4px; border:1px solid var(--border-control); background:${t.light};`} aria-hidden="true"></span>
+                  <span class="endpoint-path">{t.light}</span>
+                </span>
+              </td>
+              <td data-label="Dark">
+                <span style="display:inline-flex; align-items:center; gap:8px;">
+                  <span style={`width:16px; height:16px; border-radius:4px; border:1px solid var(--border-control); background:${t.dark};`} aria-hidden="true"></span>
+                  <span class="endpoint-path">{t.dark}</span>
+                </span>
+              </td>
+              <td data-label="Usage" class="muted-cell">{t.role}</td>
+              <td data-label="Actions" class="num">
+                <div class="row-actions">
+                  <RowIconButton icon="eye" label={`Inspect ${t.name} token`} title="Inspect token" data-inspect-token={t.name} />
+                  <RowIconButton icon="copy" label={`Copy CSS variable var(${t.name})`} title="Copy CSS var" data-copy-text={`var(${t.name})`} />
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="two-col-equal" aria-label="Radius and typography tokens">
+    <div class="panel panel-pad">
+      <div class="panel-head" style="margin-bottom:16px;">
+        <h2 class="panel-title">Radius hierarchy</h2>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        {radiusTokens.map((r) => (
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:14px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style={`width:32px; height:32px; border:1px solid var(--border-control); background:var(--surface-rail); border-radius:${r.value}; flex-shrink:0;`} aria-hidden="true"></div>
+              <div>
+                <div class="endpoint-path">{r.name}: {r.value}</div>
+                <div class="field-hint">{r.usage}</div>
+              </div>
+            </div>
+            <RowIconButton icon="copy" label={`Copy ${r.name} CSS rule`} title="Copy rule" data-copy-text={`${r.name}: ${r.value};`} />
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="panel panel-pad">
+      <div class="panel-head" style="margin-bottom:16px;">
+        <h2 class="panel-title">Typography voice</h2>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <div class="field-hint">Display (Onest Variable)</div>
+          <div style="font-family:var(--font-display); font-size:26px; font-weight:600; letter-spacing:-0.025em; margin-top:4px;">
+            142,890 requests
+          </div>
+        </div>
+        <div>
+          <div class="field-hint">Interface (Onest Variable)</div>
+          <div style="font-size:14px; color:var(--ink-secondary); margin-top:4px;">
+            Clean operational hierarchy without decorative badges or transitions.
+          </div>
+        </div>
+        <div>
+          <div class="field-hint">Monospace (JetBrains Mono Variable)</div>
+          <div class="endpoint-path" style="margin-top:4px;">
+            POST https://api.karsa.dev/v1/webhooks/orders
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</AppLayout>

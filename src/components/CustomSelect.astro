@@ -1,0 +1,87 @@
+---
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  id: string;
+  prefixLabel?: string;
+  ariaLabel: string;
+  options: SelectOption[];
+  selectedValue: string;
+  fullWidth?: boolean;
+  filterKey?: string;
+}
+
+const {
+  id,
+  prefixLabel,
+  ariaLabel,
+  options,
+  selectedValue,
+  fullWidth = false,
+  filterKey
+} = Astro.props;
+
+const activeOption = options.find((o) => o.value === selectedValue) ?? options[0];
+const triggerId = `${id}-trigger`;
+const popoverId = `${id}-popover`;
+---
+
+<div
+  class="custom-select-wrap"
+  data-custom-select={id}
+  data-filter-key={filterKey}
+  style={fullWidth ? 'width: 100%; display: block;' : undefined}
+>
+  <button
+    id={triggerId}
+    type="button"
+    class="select-trigger"
+    style={fullWidth ? 'width: 100%; height: 38px;' : undefined}
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-label={ariaLabel}
+    commandfor={popoverId}
+    command="toggle-popover"
+    data-select-trigger
+  >
+    <span>
+      {prefixLabel && <span>{prefixLabel}: </span>}
+      <strong data-select-value-label>{activeOption?.label}</strong>
+    </span>
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+  <div id={popoverId} popover="auto" class="k-popover-menu" data-select-popover>
+    <div role="listbox" aria-labelledby={triggerId} class="menu-list">
+      {options.map((opt) => {
+        const isSelected = opt.value === activeOption?.value;
+        return (
+          <button
+            type="button"
+            role="option"
+            class="menu-item"
+            data-value={opt.value}
+            data-label={opt.label}
+            aria-selected={isSelected ? 'true' : 'false'}
+          >
+            <span>{opt.label}</span>
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+              style={isSelected ? 'opacity: 1;' : 'opacity: 0;'}
+            >
+              <path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+</div>

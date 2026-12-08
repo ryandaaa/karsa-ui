@@ -1,0 +1,105 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import CustomSelect from '../components/CustomSelect.astro';
+import StatusText from '../components/StatusText.astro';
+import { INITIAL_ENDPOINTS } from '../data/karsaData';
+---
+
+<AppLayout title="Endpoints · Karsa" page="endpoints">
+  <header class="page-header">
+    <h1 class="page-title" tabindex="-1">Endpoints</h1>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary" data-open-new-endpoint>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M7 2.5V11.5M2.5 7H11.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span>New Endpoint</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="tabs-bar" role="tablist" aria-label="Filter endpoints by state">
+    <button type="button" role="tab" class="tab-btn" data-ep-tab="All" aria-selected="true">All (4)</button>
+    <button type="button" role="tab" class="tab-btn" data-ep-tab="Active" aria-selected="false">Active (2)</button>
+    <button type="button" role="tab" class="tab-btn" data-ep-tab="Degraded" aria-selected="false">Degraded (1)</button>
+    <button type="button" role="tab" class="tab-btn" data-ep-tab="Paused" aria-selected="false">Paused (1)</button>
+  </div>
+
+  <section aria-label="Endpoints list">
+    <div class="table-toolbar">
+      <search class="search-box">
+        <label for="ep-search-input" class="visually-hidden">Filter endpoints</label>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5" />
+          <path d="M10.7 10.7L13.8 13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <input
+          id="ep-search-input"
+          type="search"
+          placeholder="Search path or region..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          data-page-filter-input
+        />
+        <span class="kbd" aria-hidden="true">/</span>
+      </search>
+
+      <CustomSelect
+        id="ep-region-filter"
+        prefixLabel="Region"
+        ariaLabel="Filter endpoints by region"
+        selectedValue="All"
+        options={[
+          { value: 'All', label: 'All' },
+          { value: 'eu-west-1', label: 'eu-west-1' },
+          { value: 'us-east-1', label: 'us-east-1' },
+          { value: 'ap-southeast-1', label: 'ap-southeast-1' }
+        ]}
+      />
+    </div>
+
+    <div id="ep-table-wrapper" tabindex="0" role="region" aria-label="Configured webhook endpoints" class="table-wrapper">
+      <table class="k-table">
+        <caption class="visually-hidden">Configured webhook endpoints</caption>
+        <thead>
+          <tr>
+            <th scope="col">Endpoint</th>
+            <th scope="col">Status</th>
+            <th scope="col">Region</th>
+            <th scope="col" class="num">p95 Latency</th>
+            <th scope="col" class="num">Timeout</th>
+            <th scope="col" class="num">Inspect</th>
+          </tr>
+        </thead>
+        <tbody id="ep-table-body">
+          {INITIAL_ENDPOINTS.map((ep) => (
+            <tr>
+              <td data-label="Endpoint">
+                <div class="endpoint-path">{ep.path}</div>
+                <div class="field-hint">{ep.events.join(', ')}</div>
+              </td>
+              <td data-label="Status"><StatusText status={ep.status} /></td>
+              <td data-label="Region" class="muted-cell">{ep.region}</td>
+              <td data-label="p95 Latency" class="num">{ep.p95Ms} ms</td>
+              <td data-label="Timeout" class="num">{ep.timeoutSec}s</td>
+              <td data-label="Inspect" class="num"><span class="muted-cell">Ready</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div id="ep-empty-state" class="empty-box" hidden>
+      <div>
+        <div class="empty-title">No endpoints match this view</div>
+        <div class="empty-desc">Reset active filters or create a new destination endpoint.</div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="button" id="ep-clear-filters-btn" class="btn btn-secondary">Reset filters</button>
+        <button type="button" class="btn btn-primary" data-open-new-endpoint>New Endpoint</button>
+      </div>
+    </div>
+  </section>
+</AppLayout>

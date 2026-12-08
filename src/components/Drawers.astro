@@ -1,0 +1,482 @@
+---
+import CustomSelect from './CustomSelect.astro';
+import Switch from './Switch.astro';
+import { AVAILABLE_EVENTS } from '../data/karsaData';
+import RowIconButton from './RowIconButton.astro';
+---
+
+<!-- Floating Right Drawer: New Endpoint -->
+<dialog id="new-endpoint-drawer" class="k-drawer" closedby="any" aria-labelledby="new-ep-title">
+  <div class="drawer-head">
+    <h2 id="new-ep-title" class="drawer-title">New Endpoint</h2>
+    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <span class="kbd" aria-hidden="true">Esc</span>
+      <button type="button" class="icon-btn" aria-label="Close New Endpoint drawer" command="close" commandfor="new-endpoint-drawer">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <form id="new-endpoint-form" class="drawer-body" novalidate>
+    <div class="field">
+      <div class="field-head">
+        <label for="ep-url-input" class="field-label">Destination URL</label>
+        <span class="field-hint">HTTPS required</span>
+      </div>
+      <div class="input-group" id="ep-url-group">
+        <span class="input-prefix">POST</span>
+        <input
+          id="ep-url-input"
+          name="url"
+          type="url"
+          placeholder="https://api.karsa.dev/v1/webhooks/orders"
+          value="https://api.karsa.dev/v1/webhooks/checkout"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="none"
+          spellcheck="false"
+          aria-describedby="ep-url-error"
+          autofocus
+          required
+        />
+      </div>
+      <div id="ep-url-error" class="field-error" hidden></div>
+    </div>
+
+    <div class="two-col-equal">
+      <div class="field">
+        <span class="field-label">Routing region</span>
+        <CustomSelect
+          id="drawer-region-select"
+          ariaLabel="Routing region"
+          selectedValue="eu-west-1"
+          fullWidth={true}
+          options={[
+            { value: 'eu-west-1', label: 'eu-west-1 (Dublin)' },
+            { value: 'us-east-1', label: 'us-east-1 (Virginia)' },
+            { value: 'ap-southeast-1', label: 'ap-southeast-1 (Singapore)' }
+          ]}
+        />
+      </div>
+
+      <div class="field">
+        <label for="ep-timeout-input" class="field-label">Request timeout (sec)</label>
+        <input
+          id="ep-timeout-input"
+          name="timeout"
+          type="text"
+          inputmode="numeric"
+          class="input-control"
+          value="15"
+          aria-describedby="ep-timeout-error"
+          required
+        />
+        <div id="ep-timeout-error" class="field-error" hidden></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="ep-secret-preview" class="field-label">Signing secret</label>
+        <span class="field-hint">Verifies X-Karsa-Signature</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input
+          id="ep-secret-preview"
+          type="text"
+          readonly
+          class="input-control"
+          style="font-family:var(--font-mono); font-size:12px; background:var(--surface-rail); color:var(--ink-secondary);"
+          value="whsec_9f2a8c4e71b0...e42d"
+        />
+        <RowIconButton
+          icon="copy"
+          label="Copy endpoint signing secret"
+          title="Copy secret"
+          data-copy-text="whsec_9f2a8c4e71b0993a8c12e42d"
+        />
+      </div>
+    </div>
+
+    <fieldset class="field" style="border:none;">
+      <div class="field-head">
+        <legend class="field-label">Subscribed events</legend>
+        <span class="field-hint" id="ep-event-count">3 of 4 selected</span>
+      </div>
+      <div class="events-box">
+        {AVAILABLE_EVENTS.map((ev, idx) => (
+          <div class="event-row">
+            <input
+              id={`new-ep-ev-${idx}`}
+              type="checkbox"
+              name="events"
+              value={ev.name}
+              class="k-checkbox"
+              checked={idx < 3}
+            />
+            <label for={`new-ep-ev-${idx}`} style="display:block; flex:1;">
+              <div class="endpoint-path">{ev.name}</div>
+              <div class="field-hint">{ev.desc}</div>
+            </label>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+
+    <Switch
+      id="new-ep-retry-switch"
+      label="Auto-retry failed deliveries"
+      description="Up to 3 exponential backoff attempts."
+      checked={true}
+    />
+  </form>
+
+  <div class="drawer-footer">
+    <button type="button" id="new-ep-reset-btn" class="btn btn-ghost btn-compact">Reset defaults</button>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button type="button" class="btn btn-secondary" command="close" commandfor="new-endpoint-drawer">Cancel</button>
+      <button type="submit" form="new-endpoint-form" class="btn btn-primary">Create Endpoint</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Floating Right Drawer: Endpoint Detail -->
+<dialog id="endpoint-detail-drawer" class="k-drawer" closedby="any" aria-labelledby="detail-ep-title">
+  <div class="drawer-head">
+    <div style="min-width:0;">
+      <h2 id="detail-ep-title" class="drawer-title endpoint-path">/v1/webhooks/orders</h2>
+      <p id="detail-ep-url" class="drawer-sub" style="word-break:break-all;">https://api.karsa.dev/v1/webhooks/orders</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <span class="kbd" aria-hidden="true">Esc</span>
+      <button type="button" class="icon-btn" aria-label="Close endpoint detail drawer" command="close" commandfor="endpoint-detail-drawer">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="drawer-body" id="detail-ep-body"></div>
+
+  <div class="drawer-footer">
+    <button type="button" id="detail-ep-delete-btn" class="btn btn-danger btn-compact">Delete endpoint</button>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button type="button" id="detail-ep-toggle-status-btn" class="btn btn-secondary">Pause</button>
+      <button type="button" class="btn btn-primary" command="close" commandfor="endpoint-detail-drawer">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Floating Right Drawer: Delivery Inspector -->
+<dialog id="delivery-detail-drawer" class="k-drawer" closedby="any" aria-labelledby="delivery-detail-title">
+  <div class="drawer-head">
+    <div>
+      <h2 id="delivery-detail-title" class="drawer-title">Delivery Inspector</h2>
+      <p id="delivery-detail-sub" class="drawer-sub">Webhook payload and response telemetry.</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <span class="kbd" aria-hidden="true">Esc</span>
+      <button type="button" class="icon-btn" aria-label="Close delivery inspector drawer" command="close" commandfor="delivery-detail-drawer">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="drawer-body" id="delivery-detail-body"></div>
+
+  <div class="drawer-footer">
+    <span class="field-hint" id="delivery-detail-meta">HTTP 200</span>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button type="button" class="btn btn-secondary" command="close" commandfor="delivery-detail-drawer">Close</button>
+      <button type="button" id="delivery-redeliver-btn" class="btn btn-primary">Redeliver payload</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Floating Right Drawer: Create API Key -->
+<dialog id="new-apikey-drawer" class="k-drawer" closedby="any" aria-labelledby="new-key-title">
+  <div class="drawer-head">
+    <h2 id="new-key-title" class="drawer-title">Create API Key</h2>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="kbd" aria-hidden="true">Esc</span>
+      <button type="button" class="icon-btn" aria-label="Close Create API Key drawer" command="close" commandfor="new-apikey-drawer">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <form id="new-apikey-form" class="drawer-body" novalidate>
+    <div class="field">
+      <label for="key-name-input" class="field-label">Key label</label>
+      <input
+        id="key-name-input"
+        name="name"
+        type="text"
+        class="input-control"
+        placeholder="e.g. Production worker"
+        required
+        autofocus
+        aria-describedby="key-name-error"
+      />
+      <div id="key-name-error" class="field-error" hidden></div>
+    </div>
+
+    <div class="field">
+      <span class="field-label">Access scope</span>
+      <CustomSelect
+        id="new-key-scope-select"
+        ariaLabel="API key scope"
+        selectedValue="endpoints:write, deliveries:read"
+        fullWidth={true}
+        options={[
+          { value: 'endpoints:write, deliveries:read', label: 'endpoints:write, deliveries:read' },
+          { value: 'endpoints:read', label: 'endpoints:read (Read-only)' },
+          { value: 'all:sandbox', label: 'all:sandbox (Test environment)' }
+        ]}
+      />
+    </div>
+  </form>
+
+  <div class="drawer-footer">
+    <span class="field-hint">Shown once after creation</span>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button type="button" class="btn btn-secondary" command="close" commandfor="new-apikey-drawer">Cancel</button>
+      <button type="submit" form="new-apikey-form" class="btn btn-primary">Create Key</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Floating Right Drawer: Send Test Event (Deliveries) -->
+<dialog id="test-delivery-drawer" class="k-drawer" closedby="any" aria-labelledby="test-del-title">
+  <div class="drawer-head">
+    <h2 id="test-del-title" class="drawer-title">Send Test Event</h2>
+    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <span class="kbd" aria-hidden="true">Esc</span>
+      <button type="button" class="icon-btn" aria-label="Close Send Test Event drawer" command="close" commandfor="test-delivery-drawer">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <form id="test-delivery-form" class="drawer-body">
+    <div class="field">
+      <span class="field-label">Target endpoint</span>
+      <CustomSelect
+        id="test-del-endpoint-select"
+        ariaLabel="Select target endpoint"
+        selectedValue="/v1/webhooks/orders"
+        fullWidth={true}
+        options={[
+          { value: '/v1/webhooks/orders', label: '/v1/webhooks/orders (eu-west-1)' },
+          { value: '/v1/auth/session', label: '/v1/auth/session (us-east-1)' },
+          { value: '/v1/billing/invoices', label: '/v1/billing/invoices (ap-southeast-1)' },
+          { value: '/v1/events/ingest', label: '/v1/events/ingest (eu-west-1)' }
+        ]}
+      />
+    </div>
+
+    <div class="field">
+      <span class="field-label">Event type</span>
+      <CustomSelect
+        id="test-del-event-select"
+        ariaLabel="Select webhook event type"
+        selectedValue="order.created"
+        fullWidth={true}
+        options={[
+          { value: 'order.created', label: 'order.created' },
+          { value: 'order.refunded', label: 'order.refunded' },
+          { value: 'invoice.failed', label: 'invoice.failed' },
+          { value: 'customer.deleted', label: 'customer.deleted' }
+        ]}
+      />
+    </div>
+
+    <div class="field">
+      <span class="field-label">Preview payload</span>
+      <pre id="test-del-preview" class="code-block"></pre>
+    </div>
+  </form>
+
+  <div class="drawer-footer">
+    <span class="field-hint">Signed with workspace secret</span>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button type="button" class="btn btn-secondary" command="close" commandfor="test-delivery-drawer">Cancel</button>
+      <button type="submit" form="test-delivery-form" class="btn btn-primary">Send event</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Floating Right Drawer: Edge Region Inspector (Analytics) -->
+<dialog id="region-detail-drawer" class="k-drawer" closedby="any" aria-labelledby="region-detail-title">
+  <div class="drawer-head">
+    <div>
+      <h2 id="region-detail-title" class="drawer-title">eu-west-1</h2>
+      <p id="region-detail-sub" class="drawer-sub">Edge latency and routed endpoints.</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <span class="kbd" aria-hidden="true">Esc</span>
+      <button type="button" class="icon-btn" aria-label="Close Region Inspector drawer" command="close" commandfor="region-detail-drawer">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="drawer-body" id="region-detail-body"></div>
+  <div class="drawer-footer">
+    <span class="field-hint" id="region-detail-meta">Edge telemetry</span>
+    <button type="button" class="btn btn-primary" command="close" commandfor="region-detail-drawer">Done</button>
+  </div>
+</dialog>
+
+<!-- Floating Right Drawer: Token Export & Inspector (Tokens) -->
+<dialog id="token-export-drawer" class="k-drawer" closedby="any" aria-labelledby="token-export-title">
+  <div class="drawer-head">
+    <h2 id="token-export-title" class="drawer-title">Export Tokens</h2>
+    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <span class="kbd" aria-hidden="true">Esc</span>
+      <button type="button" class="icon-btn" aria-label="Close Token Export drawer" command="close" commandfor="token-export-drawer">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="drawer-body" id="token-export-body"></div>
+  <div class="drawer-footer">
+    <span class="field-hint">WCAG AA verified tokens</span>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button type="button" class="btn btn-secondary" command="close" commandfor="token-export-drawer">Close</button>
+      <button type="button" id="token-export-copy-btn" class="btn btn-primary">Copy CSS</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Floating Right Drawer: API Key Inspector (API Keys) -->
+<dialog id="apikey-detail-drawer" class="k-drawer" closedby="any" aria-labelledby="apikey-detail-title">
+  <div class="drawer-head">
+    <div>
+      <h2 id="apikey-detail-title" class="drawer-title">API Key</h2>
+      <p id="apikey-detail-sub" class="drawer-sub">Credential permissions and usage metadata.</p>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <span class="kbd" aria-hidden="true">Esc</span>
+      <button type="button" class="icon-btn" aria-label="Close API Key Inspector drawer" command="close" commandfor="apikey-detail-drawer">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="drawer-body" id="apikey-detail-body"></div>
+  <div class="drawer-footer">
+    <button type="button" id="apikey-detail-revoke-btn" class="btn btn-danger btn-compact">Revoke key</button>
+    <button type="button" class="btn btn-primary" command="close" commandfor="apikey-detail-drawer">Done</button>
+  </div>
+</dialog>
+
+<!-- Floating Right Drawer: Workspace Config Manifest (Settings) -->
+<dialog id="settings-audit-drawer" class="k-drawer" closedby="any" aria-labelledby="settings-audit-title">
+  <div class="drawer-head">
+    <h2 id="settings-audit-title" class="drawer-title">Workspace Manifest</h2>
+    <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+      <span class="kbd" aria-hidden="true">Esc</span>
+      <button type="button" class="icon-btn" aria-label="Close Workspace Manifest drawer" command="close" commandfor="settings-audit-drawer">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="drawer-body" id="settings-audit-body"></div>
+  <div class="drawer-footer">
+    <span class="field-hint">Synced to localStorage</span>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <button type="button" class="btn btn-secondary" command="close" commandfor="settings-audit-drawer">Close</button>
+      <button type="button" id="settings-manifest-copy-btn" class="btn btn-primary">Copy JSON</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Command Palette Modal -->
+<dialog id="command-palette-dialog" class="k-modal" closedby="any" aria-labelledby="cmd-dialog-title">
+  <div style="padding:14px 16px; border-bottom:1px solid var(--border-soft); display:flex; align-items:center; gap:10px;">
+    <h2 id="cmd-dialog-title" class="visually-hidden">Command palette</h2>
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="color:var(--ink-muted); flex-shrink:0;">
+      <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5" />
+      <path d="M10.7 10.7L13.8 13.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
+    <input
+      id="cmd-palette-input"
+      type="search"
+      aria-label="Jump to route or endpoint"
+      placeholder="Jump to route, theme, or endpoint..."
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="none"
+      spellcheck="false"
+      style="flex:1; border:none; background:transparent; outline:none; font-size:13.5px; color:var(--ink-primary);"
+      autofocus
+    />
+    <span class="kbd" aria-hidden="true">Esc</span>
+  </div>
+  <div id="cmd-palette-results" style="padding:8px; max-height:340px; overflow-y:auto; display:flex; flex-direction:column; gap:2px;"></div>
+</dialog>
+
+<!-- Destructive Confirmation Modal -->
+<dialog id="confirm-dialog" class="k-modal" closedby="any" aria-labelledby="confirm-title" aria-describedby="confirm-desc">
+  <div style="padding:22px 24px 18px;">
+    <h2 id="confirm-title" class="drawer-title">Confirm deletion</h2>
+    <p id="confirm-desc" class="drawer-sub" style="margin-top:8px;">This action removes the resource from the workspace.</p>
+  </div>
+  <div class="drawer-footer">
+    <span></span>
+    <form method="dialog" style="display:flex; align-items:center; gap:10px;">
+      <button type="submit" value="cancel" class="btn btn-secondary" autofocus>Cancel</button>
+      <button type="submit" value="confirm" id="confirm-accept-btn" class="btn btn-primary">Delete</button>
+    </form>
+  </div>
+</dialog>
+
+<!-- Topbar Notifications Popover -->
+<div id="notif-popover" popover="auto" class="k-popover-menu notif-popover" aria-label="Workspace notifications">
+  <div class="notif-head">
+    <span class="panel-title">Notifications</span>
+    <button type="button" id="notif-mark-read-btn" class="btn btn-ghost btn-compact">Mark read</button>
+  </div>
+  <div class="menu-list" id="notif-list">
+    <button type="button" class="notif-row" data-notif-route="/deliveries">
+      <div>
+        <div class="control-name" style="color:var(--accent-ink);">Timeout on /v1/billing/invoices</div>
+        <div class="control-desc">invoice.failed timed out after 118 ms (ap-southeast-1)</div>
+      </div>
+      <span class="field-hint">2m</span>
+    </button>
+    <button type="button" class="notif-row" data-notif-route="/analytics">
+      <div>
+        <div class="control-name">ap-southeast-1 latency elevated</div>
+        <div class="control-desc">Edge p95 reached 148 ms (+38 ms over target)</div>
+      </div>
+      <span class="field-hint">14m</span>
+    </button>
+    <button type="button" class="notif-row" data-notif-route="/api-keys">
+      <div>
+        <div class="control-name">Deploy key rotated</div>
+        <div class="control-desc">CI deploy pipeline prefix krs_live_84b0 active</div>
+      </div>
+      <span class="field-hint">1h</span>
+    </button>
+  </div>
+</div>
+
+<!-- Live Toast Region -->
+<div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>

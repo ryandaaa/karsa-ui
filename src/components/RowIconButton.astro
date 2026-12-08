@@ -1,0 +1,23 @@
+---
+import { rowIconSvgHtml, type RowIconName } from '../lib/icons';
+
+interface Props {
+  icon: RowIconName;
+  label: string;
+  title?: string;
+  danger?: boolean;
+  [key: string]: unknown;
+}
+
+const { icon, label, title, danger = false, ...rest } = Astro.props;
+const cls = danger ? 'row-icon-btn is-danger' : 'row-icon-btn';
+---
+
+<button
+  type="button"
+  class={cls}
+  aria-label={label}
+  title={title ?? label}
+  {...rest}
+  set:html={rowIconSvgHtml(icon)}
+/>
